@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Plus, Trash2, Target, TrendingUp, Utensils } from 'lucide-react';
+import { Plus, Trash2, Target, TrendingUp, Utensils, Edit2, Check, X } from 'lucide-react';
 
 interface FoodEntry {
   id: string;
@@ -14,7 +14,9 @@ export default function CalorieTracker() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [foodName, setFoodName] = useState('');
   const [calories, setCalories] = useState('');
-  const [dailyGoal] = useState(2000);
+  const [dailyGoal, setDailyGoal] = useState(2000);
+  const [isEditingGoal, setIsEditingGoal] = useState(false);
+  const [tempGoal, setTempGoal] = useState('2000');
 
   const totalCalories = entries.reduce((sum, entry) => sum + entry.calories, 0);
   const progress = Math.min((totalCalories / dailyGoal) * 100, 100);
@@ -41,6 +43,24 @@ export default function CalorieTracker() {
 
   const deleteEntry = (id: string) => {
     setEntries(entries.filter(entry => entry.id !== id));
+  };
+
+  const startEditingGoal = () => {
+    setTempGoal(dailyGoal.toString());
+    setIsEditingGoal(true);
+  };
+
+  const saveGoal = () => {
+    const newGoal = parseInt(tempGoal);
+    if (newGoal > 0) {
+      setDailyGoal(newGoal);
+      setIsEditingGoal(false);
+    }
+  };
+
+  const cancelEditGoal = () => {
+    setIsEditingGoal(false);
+    setTempGoal(dailyGoal.toString());
   };
 
   return (
@@ -86,7 +106,46 @@ export default function CalorieTracker() {
               </div>
               <span className="text-sm font-medium text-gray-600">Daily Goal</span>
             </div>
-            <p className="text-3xl font-bold text-gray-900">{dailyGoal}</p>
+            {isEditingGoal ? (
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  value={tempGoal}
+                  onChange={(e) => setTempGoal(e.target.value)}
+                  className="w-32 px-3 py-2 text-2xl font-bold border border-indigo-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') saveGoal();
+                    if (e.key === 'Escape') cancelEditGoal();
+                  }}
+                />
+                <button
+                  onClick={saveGoal}
+                  className="p-1.5 text-green-600 hover:bg-green-50 rounded-lg transition-colors"
+                  title="Save"
+                >
+                  <Check className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={cancelEditGoal}
+                  className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                  title="Cancel"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <p className="text-3xl font-bold text-gray-900">{dailyGoal}</p>
+                <button
+                  onClick={startEditingGoal}
+                  className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                  title="Edit goal"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+              </div>
+            )}
             <p className="text-sm text-gray-500 mt-1">calories</p>
           </div>
         </div>
